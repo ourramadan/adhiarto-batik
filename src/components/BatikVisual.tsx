@@ -11,6 +11,7 @@ export function BatikMotifSvg({ motif, palette, mode }: BatikMotifSvgProps) {
   const [primary, secondary, accent] = palette;
   const patternId = `batik-${motif}-${mode}`;
   const weaveId = `weave-${motif}-${mode}`;
+  const gradId = `grad-${motif}-${mode}`;
   const scale = mode === 'closeup' ? 1.85 : 0.9;
 
   return (
@@ -18,15 +19,31 @@ export function BatikMotifSvg({ motif, palette, mode }: BatikMotifSvgProps) {
       viewBox="0 0 400 300"
       className="w-full h-full block"
       role="img"
-      aria-label={`${motif} batik ${mode === 'closeup' ? 'close-up weave' : 'full pattern repeat'}`}
+      aria-label={`${motif} fabric ${mode === 'closeup' ? 'weave close-up' : 'pattern repeat'}`}
       preserveAspectRatio="xMidYMid slice"
     >
       <defs>
         {/* Subtle cotton plain-weave texture */}
-        <pattern id={weaveId} width="6" height="6" patternUnits="userSpaceOnUse">
-          <rect width="6" height="6" fill={primary} />
-          <path d="M0 3 H6 M3 0 V6" stroke="#FAF7F0" strokeOpacity="0.06" strokeWidth="0.7" />
+        <pattern
+          id={weaveId}
+          width={mode === 'closeup' ? '8' : '5'}
+          height={mode === 'closeup' ? '8' : '5'}
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="8" height="8" fill={primary} />
+          <path
+            d="M0 4 H8 M4 0 V8"
+            stroke="#FAF7F0"
+            strokeOpacity={mode === 'closeup' ? '0.13' : '0.07'}
+            strokeWidth="0.7"
+          />
         </pattern>
+
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={primary} />
+          <stop offset="52%" stopColor={secondary} />
+          <stop offset="100%" stopColor={primary} stopOpacity="0.88" />
+        </linearGradient>
 
         <pattern
           id={patternId}
@@ -37,54 +54,50 @@ export function BatikMotifSvg({ motif, palette, mode }: BatikMotifSvgProps) {
         >
           <rect width="60" height="60" fill={`url(#${weaveId})`} />
 
-          {(motif === 'floral-indigo' || motif === 'botanical-tonal' || motif === 'htamein-floral') && (
-            <g fill="none" stroke={accent} strokeWidth="1.4" strokeOpacity="0.9">
-              <circle cx="30" cy="30" r="9" stroke={secondary} strokeWidth="1.2" />
-              <path d="M30 10 C35 20, 35 20, 30 28 C25 20, 25 20, 30 10 Z" fill={accent} fillOpacity="0.32" />
-              <path d="M30 50 C35 40, 35 40, 30 32 C25 40, 25 40, 30 50 Z" fill={accent} fillOpacity="0.32" />
-              <path d="M10 30 C20 25, 20 25, 28 30 C20 35, 20 35, 10 30 Z" fill={secondary} fillOpacity="0.45" />
-              <path d="M50 30 C40 25, 40 25, 32 30 C40 35, 40 35, 50 30 Z" fill={secondary} fillOpacity="0.45" />
-              <circle cx="10" cy="10" r="2.2" fill="#FAF7F0" fillOpacity="0.55" stroke="none" />
-              <circle cx="50" cy="50" r="2.2" fill="#FAF7F0" fillOpacity="0.55" stroke="none" />
-              <circle cx="50" cy="10" r="1.5" fill={accent} stroke="none" />
-              <circle cx="10" cy="50" r="1.5" fill={accent} stroke="none" />
-            </g>
-          )}
-
-          {(motif === 'marbled-teal' || motif === 'combed-artisan') && (
-            <g fill="none" strokeLinecap="round">
-              <path
-                d="M0 15 Q15 5, 30 15 T60 15"
-                stroke={secondary}
-                strokeWidth="3.5"
-                strokeOpacity="0.6"
-              />
-              <path
-                d="M0 35 Q15 45, 30 35 T60 35"
-                stroke={accent}
-                strokeWidth="2.2"
-                strokeOpacity="0.5"
-              />
-              <path
-                d="M0 52 Q20 42, 40 52 T60 52"
-                stroke="#FAF7F0"
-                strokeWidth="0.9"
-                strokeOpacity="0.35"
-                strokeDasharray="3 4"
-              />
-              <circle cx="18" cy="25" r="2" fill="#FAF7F0" fillOpacity="0.4" />
-              <circle cx="44" cy="44" r="1.6" fill={accent} fillOpacity="0.65" />
-            </g>
-          )}
-
-          {(motif === 'sogan-shirt' || motif === 'primisima-shirt' || motif === 'canting-drawn') && (
+          {motif === 'kawung-indigo' && (
             /* Traditional Kawung intersecting oval geometry */
             <g fill="none">
-              <ellipse cx="30" cy="16" rx="8" ry="13" fill={secondary} fillOpacity="0.36" stroke={accent} strokeWidth="1.3" />
-              <ellipse cx="30" cy="44" rx="8" ry="13" fill={secondary} fillOpacity="0.36" stroke={accent} strokeWidth="1.3" />
-              <ellipse cx="16" cy="30" rx="13" ry="8" fill={secondary} fillOpacity="0.36" stroke={accent} strokeWidth="1.3" />
-              <ellipse cx="44" cy="30" rx="13" ry="8" fill={secondary} fillOpacity="0.36" stroke={accent} strokeWidth="1.3" />
-              <circle cx="30" cy="30" r="3" fill="#FAF7F0" fillOpacity="0.7" />
+              <ellipse
+                cx="30"
+                cy="16"
+                rx="8"
+                ry="13"
+                fill={secondary}
+                fillOpacity="0.42"
+                stroke={accent}
+                strokeWidth="1.2"
+              />
+              <ellipse
+                cx="30"
+                cy="44"
+                rx="8"
+                ry="13"
+                fill={secondary}
+                fillOpacity="0.42"
+                stroke={accent}
+                strokeWidth="1.2"
+              />
+              <ellipse
+                cx="16"
+                cy="30"
+                rx="13"
+                ry="8"
+                fill={secondary}
+                fillOpacity="0.42"
+                stroke={accent}
+                strokeWidth="1.2"
+              />
+              <ellipse
+                cx="44"
+                cy="30"
+                rx="13"
+                ry="8"
+                fill={secondary}
+                fillOpacity="0.42"
+                stroke={accent}
+                strokeWidth="1.2"
+              />
+              <circle cx="30" cy="30" r="3" fill="#FAF7F0" fillOpacity="0.72" />
               <circle cx="30" cy="16" r="1.6" fill="#FAF7F0" fillOpacity="0.65" />
               <circle cx="30" cy="44" r="1.6" fill="#FAF7F0" fillOpacity="0.65" />
               <circle cx="16" cy="30" r="1.6" fill="#FAF7F0" fillOpacity="0.65" />
@@ -92,42 +105,101 @@ export function BatikMotifSvg({ motif, palette, mode }: BatikMotifSvgProps) {
             </g>
           )}
 
-          {(motif === 'longyi-panel' || motif === 'paso-tubular' || motif === 'finished-shirt') && (
-            /* Parang diagonal blade motif & geometric stripe bands */
+          {motif === 'parang-sogan' && (
+            /* Classic diagonal Parang wave rhythm */
             <g fill="none">
               <path
-                d="M-10 20 L20 -10 M0 40 L40 0 M10 60 L60 10 M30 70 L70 30"
-                stroke={secondary}
-                strokeWidth="4.2"
-                strokeOpacity="0.55"
+                d="M-10 20 Q15 0 30 20 T70 20"
+                stroke={accent}
+                strokeWidth="2.4"
+                strokeOpacity="0.72"
               />
               <path
-                d="M-10 30 L30 -10 M0 50 L50 0 M20 60 L60 20"
+                d="M-10 50 Q15 30 30 50 T70 50"
                 stroke={accent}
-                strokeWidth="1.5"
-                strokeOpacity="0.85"
-                strokeDasharray="4 3"
+                strokeWidth="2.4"
+                strokeOpacity="0.72"
               />
-              <circle cx="15" cy="15" r="2" fill="#FAF7F0" fillOpacity="0.55" />
-              <circle cx="45" cy="45" r="2" fill="#FAF7F0" fillOpacity="0.55" />
+              <path
+                d="M-10 35 Q15 15 30 35 T70 35"
+                stroke={secondary}
+                strokeWidth="6"
+                strokeOpacity="0.48"
+              />
+              <circle cx="15" cy="14" r="2.2" fill="#FAF7F0" fillOpacity="0.7" />
+              <circle cx="45" cy="44" r="2.2" fill="#FAF7F0" fillOpacity="0.7" />
+              <path
+                d="M0 0 L60 60"
+                stroke="#FAF7F0"
+                strokeWidth="0.6"
+                strokeOpacity="0.22"
+                strokeDasharray="3 4"
+              />
             </g>
           )}
 
-          {(motif === 'precut-squares-5' || motif === 'precut-strips' || motif === 'precut-squares-10') && (
+          {motif === 'botanical-indigo' && (
+            /* All-over trailing leaf and vine motif */
             <g fill="none">
-              <rect x="4" y="4" width="24" height="24" fill={secondary} fillOpacity="0.38" stroke={accent} strokeWidth="1.1" />
-              <rect x="32" y="32" width="24" height="24" fill={accent} fillOpacity="0.32" stroke="#FAF7F0" strokeOpacity="0.45" strokeWidth="1" />
-              <path d="M32 16 H56 M44 4 V28" stroke="#FAF7F0" strokeOpacity="0.45" strokeWidth="1.2" />
-              <circle cx="16" cy="44" r="7" stroke={secondary} strokeWidth="1.4" />
-              <circle cx="16" cy="44" r="2.2" fill="#FAF7F0" fillOpacity="0.6" />
+              <path
+                d="M5 55 Q20 35 30 30 T55 5"
+                stroke={accent}
+                strokeWidth="1.2"
+                strokeOpacity="0.6"
+              />
+              <path
+                d="M18 42 C10 36 10 26 18 24 C24 28 24 38 18 42 Z"
+                fill={secondary}
+                fillOpacity="0.55"
+                stroke={accent}
+                strokeWidth="0.9"
+              />
+              <path
+                d="M38 22 C44 14 54 14 52 24 C46 28 40 28 38 22 Z"
+                fill={secondary}
+                fillOpacity="0.55"
+                stroke={accent}
+                strokeWidth="0.9"
+              />
+              <circle cx="42" cy="42" r="5" fill={secondary} fillOpacity="0.45" stroke={accent} strokeWidth="0.9" />
+              <circle cx="42" cy="42" r="1.6" fill="#FAF7F0" fillOpacity="0.75" />
+              <circle cx="16" cy="14" r="1.6" fill="#FAF7F0" fillOpacity="0.6" />
+              <circle cx="28" cy="18" r="1" fill="#FAF7F0" fillOpacity="0.55" />
             </g>
           )}
         </pattern>
       </defs>
 
-      <rect width="400" height="300" fill={`url(#${patternId})`} />
+      {motif === 'solid-indigo' ? (
+        <rect width="400" height="300" fill={`url(#${weaveId})`} />
+      ) : motif === 'tonal-indigo' ? (
+        <>
+          <rect width="400" height="300" fill={`url(#${gradId})`} />
+          <ellipse cx="110" cy="95" rx="140" ry="90" fill="#FAF7F0" fillOpacity="0.08" />
+          <ellipse cx="305" cy="215" rx="150" ry="100" fill={primary} fillOpacity="0.22" />
+          <rect width="400" height="300" fill={`url(#${weaveId})`} fillOpacity="0.32" />
+        </>
+      ) : motif === 'solid-tonal-indigo' ? (
+        /* Split visual clearly contrasting Solid (Polos) on left and Tonal (Gradasi) on right */
+        <>
+          <rect x="0" y="0" width="200" height="300" fill={`url(#${weaveId})`} />
+          <rect x="200" y="0" width="200" height="300" fill={`url(#${gradId})`} />
+          <ellipse cx="310" cy="110" rx="110" ry="85" fill="#FAF7F0" fillOpacity="0.11" />
+          <ellipse cx="265" cy="235" rx="120" ry="85" fill={primary} fillOpacity="0.26" />
+          <rect x="200" y="0" width="200" height="300" fill={`url(#${weaveId})`} fillOpacity="0.25" />
+          <line x1="200" y1="0" x2="200" y2="300" stroke="#FAF7F0" strokeOpacity="0.4" strokeWidth="1" />
+          <text x="16" y="26" fill="#FAF7F0" fillOpacity="0.88" fontSize="11" fontFamily="Plus Jakarta Sans, sans-serif">
+            Solid (Polos)
+          </text>
+          <text x="216" y="26" fill="#FAF7F0" fillOpacity="0.88" fontSize="11" fontFamily="Plus Jakarta Sans, sans-serif">
+            Tonal (Gradasi)
+          </text>
+        </>
+      ) : (
+        <rect width="400" height="300" fill={`url(#${patternId})`} />
+      )}
 
-      {/* Subtle close-up thread reticle / scale reference in closeup mode */}
+      {/* Subtle close-up scale reference line */}
       {mode === 'closeup' && (
         <g>
           <rect
@@ -140,9 +212,9 @@ export function BatikMotifSvg({ motif, palette, mode }: BatikMotifSvgProps) {
             strokeOpacity="0.24"
             strokeWidth="1"
           />
-          <line x1="20" y1="270" x2="92" y2="270" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.75" />
-          <line x1="20" y1="265" x2="20" y2="275" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.75" />
-          <line x1="92" y1="265" x2="92" y2="275" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.75" />
+          <line x1="20" y1="270" x2="92" y2="270" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.78" />
+          <line x1="20" y1="265" x2="20" y2="275" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.78" />
+          <line x1="92" y1="265" x2="92" y2="275" stroke="#FAF7F0" strokeWidth="1.5" strokeOpacity="0.78" />
         </g>
       )}
     </svg>
@@ -210,7 +282,9 @@ export function ProductVisualFrame({
             {view === 'studio'
               ? imageLabel
               : view === 'repeat'
-                ? 'Motif repeat preview'
+                ? motif === 'solid-tonal-indigo'
+                  ? 'Solid & tonal preview'
+                  : 'Motif repeat preview'
                 : 'Weave close-up'}
           </span>
 
@@ -248,7 +322,7 @@ export function ProductVisualFrame({
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                Repeat
+                {motif === 'solid-tonal-indigo' ? 'Finish' : 'Repeat'}
               </button>
               <button
                 type="button"

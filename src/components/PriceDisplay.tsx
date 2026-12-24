@@ -3,6 +3,7 @@ import { SITE_SETTINGS } from '../config/siteSettings';
 interface PriceDisplayProps {
   priceUsd: number;
   priceUnit: string;
+  priceByInquiry?: boolean;
   showDisclaimer?: boolean;
   size?: 'sm' | 'md' | 'lg';
 }
@@ -10,10 +11,11 @@ interface PriceDisplayProps {
 export function PriceDisplay({
   priceUsd,
   priceUnit,
+  priceByInquiry = false,
   showDisclaimer = false,
   size = 'md',
 }: PriceDisplayProps) {
-  const isRequestOnly = SITE_SETTINGS.pricingDisplayMode === 'request';
+  const isRequestOnly = SITE_SETTINGS.pricingDisplayMode === 'request' || priceByInquiry;
 
   const textSize =
     size === 'lg'
@@ -26,11 +28,16 @@ export function PriceDisplay({
     return (
       <div>
         <span className={`${textSize} text-indigo`}>
-          {SITE_SETTINGS.requestPricingLabel}
+          {priceByInquiry ? 'By inquiry' : SITE_SETTINGS.requestPricingLabel}
+          {priceByInquiry && (
+            <span className="text-xs font-normal text-ink-muted"> / {priceUnit}</span>
+          )}
         </span>
         {showDisclaimer && (
           <p className="mt-1 text-xs text-ink-muted leading-relaxed">
-            {SITE_SETTINGS.pricingDisclaimer}
+            {priceByInquiry
+              ? 'Unit price confirmed per project specifications, dimensions, finishing, and order volume.'
+              : SITE_SETTINGS.pricingDisclaimer}
           </p>
         )}
       </div>

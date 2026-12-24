@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS, YARDAGE_REFERENCE_NOTES } from '../data/products';
 import { SITE_SETTINGS } from '../config/siteSettings';
 import { PriceDisplay } from '../components/PriceDisplay';
 
@@ -10,75 +10,51 @@ export function SpecificationsPage() {
       <div className="space-y-3 border-b border-border pb-8 max-w-3xl">
         <p className="text-xs font-medium text-copper">Technical Buyer Reference</p>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-indigo tracking-tight">
-          Fabric Construction, Width &amp; Specification Guide
+          Yardage Width, GSM &amp; Roll Length Guide
         </h1>
         <p className="text-base text-ink-muted leading-relaxed">
-          Reference guide to cotton yarn counts, thread density, finished dimensions, GSM
-          weight, and wholesale sales units across the Adhi Arto export catalog.
+          Clear measurement reference for Adhi Arto’s two core export fabric lines:
+          Patterned Batik Fabric by the Yard (Yardage Motif) and Solid &amp; Tonal Cotton
+          Fabric by the Yard (Yardage Non-Motif).
         </p>
       </div>
 
-      {/* Core Technical Pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="p-6 bg-sand-light border border-border rounded-lg space-y-2.5">
           <h2 className="font-display text-xl font-semibold text-indigo">
-            Yarn Count &amp; Cotton Grades
+            Yardage &amp; Width
           </h2>
           <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">40s / Prima Cotton:</strong> Standard crisp 40s
-            yarn suitable for durable quilting cotton (Q02) and breathable shirting (M01,
-            90×70 construction).
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">50s / Primisima &amp; Combed:</strong> Finer 50s
-            combed cotton (133×72 construction) offering higher thread density, smoother
-            surface definition, and crisp piecing for premium quilting (Q01, Q04) and fine
-            batik shirts (M02).
+            {YARDAGE_REFERENCE_NOTES.conversionLine}
           </p>
         </div>
 
         <div className="p-6 bg-sand-light border border-border rounded-lg space-y-2.5">
           <h2 className="font-display text-xl font-semibold text-indigo">
-            Fabric Construction &amp; GSM
+            Continuous Roll Put-Up
           </h2>
           <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">133×72 Plain Weave:</strong> 133 warp ends × 72
-            weft picks per inch, balanced for needle penetration and wax-resist clarity.
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">Reference GSM:</strong> Combed 50s×50s cotton (Q04)
-            measures approximately 105 g/m², subject to buyer sample measurement and wash
-            testing.
+            {YARDAGE_REFERENCE_NOTES.rollLengthLine}
           </p>
         </div>
 
         <div className="p-6 bg-sand-light border border-border rounded-lg space-y-2.5">
           <h2 className="font-display text-xl font-semibold text-indigo">
-            Widths &amp; Sales Units
+            Motif Scale &amp; Swatches
           </h2>
           <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">Yardage &amp; Precuts:</strong> Quilting yardage is
-            proposed at 44–45 in finished width (priced per yard). Precuts ship per pack (42
-            squares or 40 strips).
-          </p>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            <strong className="text-ink">Apparel &amp; Longyi:</strong> Shirt cuts (210 × 110
-            cm) and sewn Paso/Htamein (200 × 80 cm) are priced per piece; flat panels per
-            panel. Continuous meterage is quoted on request.
+            {YARDAGE_REFERENCE_NOTES.swatchGuidance}
           </p>
         </div>
       </div>
 
-      {/* Full Comparison Table */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <h2 className="font-display text-2xl font-semibold text-indigo">
-            Complete Catalog Specification Matrix
+            Core Product Specification Matrix
           </h2>
           <p className="text-xs text-ink-muted">
-            {SITE_SETTINGS.pricingDisplayMode === 'indicative'
-              ? SITE_SETTINGS.pricingDisclaimer
-              : 'Request pricing for volume orders.'}
+            {YARDAGE_REFERENCE_NOTES.pricingDisclaimer}
           </p>
         </div>
 
@@ -87,11 +63,12 @@ export function SpecificationsPage() {
             <thead>
               <tr className="bg-sand border-b border-border text-xs font-semibold text-indigo">
                 <th className="py-3.5 px-4 whitespace-nowrap">Code</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Product Name</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Product</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Composition</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Construction</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Proposed Dimensions</th>
-                <th className="py-3.5 px-4 whitespace-nowrap text-right">Indicative Price</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Width</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Reference GSM</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-right">Per Yard</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-right">22-Yd Roll</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -105,16 +82,28 @@ export function SpecificationsPage() {
                       to={`/products/${p.slug}`}
                       className="hover:text-copper underline-offset-4 hover:underline"
                     >
-                      {p.name}
+                      {p.localLabel} — {p.name}
                     </Link>
                   </td>
                   <td className="py-3.5 px-4 text-ink-muted">{p.composition}</td>
-                  <td className="py-3.5 px-4 text-ink tabular-nums">{p.construction}</td>
-                  <td className="py-3.5 px-4 text-ink tabular-nums">
-                    {p.finishedDimensions}
+                  <td className="py-3.5 px-4 text-ink tabular-nums whitespace-nowrap">
+                    {p.widthSpec} ({p.widthCmApprox})
                   </td>
+                  <td className="py-3.5 px-4 text-ink tabular-nums">{p.referenceGsm}</td>
                   <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <PriceDisplay priceUsd={p.priceUsd} priceUnit={p.priceUnit} size="sm" />
+                    <PriceDisplay
+                      priceUsd={p.priceUsd}
+                      priceUnit={p.priceUnit}
+                      priceByInquiry={p.priceByInquiry}
+                      size="sm"
+                    />
+                  </td>
+                  <td className="py-3.5 px-4 text-right font-medium text-ink tabular-nums whitespace-nowrap">
+                    {p.priceByInquiry
+                      ? 'By inquiry'
+                      : SITE_SETTINGS.pricingDisplayMode === 'indicative'
+                        ? `USD ${p.pricePerRollUsd.toFixed(2)}`
+                        : SITE_SETTINGS.requestPricingLabel}
                   </td>
                 </tr>
               ))}

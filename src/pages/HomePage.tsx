@@ -3,6 +3,7 @@ import { ArrowRight, MessageCircle, Mail, MapPin } from 'lucide-react';
 import { FEATURED_HOME_CODES, IMAGES, PRODUCTS } from '../data/products';
 import { SITE_SETTINGS } from '../config/siteSettings';
 import { ProductCard } from '../components/ProductCard';
+import { FaqAccordion, TrustSection } from '../components/TrustAndFaq';
 
 const EXPORT_STEPS = [
   {
@@ -85,9 +86,9 @@ export function HomePage() {
               </div>
 
               <div className="pt-4 border-t border-border/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
-                <span>US Quilting Cotton &amp; Precuts</span>
+                <span>Yardage Motif (Kawung &amp; Parang)</span>
                 <span aria-hidden="true">·</span>
-                <span>Myanmar Shirting &amp; Longyi</span>
+                <span>Solid &amp; Tonal Non-Motif</span>
                 <span aria-hidden="true">·</span>
                 <Link
                   to="/specifications"
@@ -160,7 +161,7 @@ export function HomePage() {
               <p className="text-sm text-ink-muted leading-relaxed max-w-xl">
                 Operated by {SITE_SETTINGS.businessName}, our workshop pairs consistent weave
                 specifications with small-batch color control for quilting fabric importers,
-                textile distributors, apparel wholesalers, and longyi buyers.
+                textile distributors, and wholesale craft buyers worldwide.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
@@ -185,105 +186,40 @@ export function HomePage() {
 
       {/* 3. COLLECTION SECTION */}
       <section id="collection" className="border-b border-border bg-ivory">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-12">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <h2 className="font-display text-3xl sm:text-4xl font-semibold text-indigo tracking-tight [text-wrap:balance]">
                 Explore the Collection
               </h2>
               <p className="text-base text-ink leading-relaxed">
-                Hand-stamped batik fabrics, apparel yardage and home textiles for wholesale
-                buyers. Explore classic Parang (diagonal blade-inspired motifs), Kawung
-                (intersecting geometric ovals) and contemporary motifs in indigo and brown.
+                Focused wholesale yardage in two core lines: hand-stamped{' '}
+                <strong>Yardage Motif</strong> (such as Kawung and Parang) and coordinating{' '}
+                <strong>Yardage Non-Motif</strong> in solid flat and tonal gradation cotton.
               </p>
             </div>
             <Link
               to="/collection"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo hover:text-copper underline underline-offset-4 whitespace-nowrap shrink-0"
             >
-              <span>Browse All 14 Products</span>
+              <span>Compare Yardage Collection</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          {/* Three Category Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link
-              to="/collection?category=quilting"
-              className="group flex flex-col justify-between p-6 bg-sand-light border border-border rounded-lg hover:border-indigo/40 transition-colors"
-            >
-              <div className="space-y-2.5">
-                <p className="text-xs font-medium text-copper">Primary US Offer</p>
-                <h3 className="font-display text-xl font-semibold text-indigo group-hover:text-copper transition-colors">
-                  Quilting Fabrics &amp; Precuts
-                </h3>
-                <p className="text-sm text-ink-muted leading-relaxed">
-                  Cotton yardage in 40s, 50s and combed cotton, plus coordinated precuts.
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-indigo group-hover:text-copper">
-                <span>View Quilting Collection</span>
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </Link>
-
-            <Link
-              to="/collection?category=shirt-longyi"
-              className="group flex flex-col justify-between p-6 bg-sand-light border border-border rounded-lg hover:border-indigo/40 transition-colors"
-            >
-              <div className="space-y-2.5">
-                <p className="text-xs font-medium text-copper">Myanmar &amp; Apparel Offer</p>
-                <h3 className="font-display text-xl font-semibold text-indigo group-hover:text-copper transition-colors">
-                  Shirt Fabric &amp; Longyi
-                </h3>
-                <p className="text-sm text-ink-muted leading-relaxed">
-                  Cotton batik for shirts, flat longyi panels and sewn longyi (Paso and
-                  Htamein).
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-indigo group-hover:text-copper">
-                <span>View Apparel &amp; Longyi</span>
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </Link>
-
-            <Link
-              to="/inquiry?custom=home-textiles"
-              className="group flex flex-col justify-between p-6 bg-sand-light border border-border rounded-lg hover:border-indigo/40 transition-colors"
-            >
-              <div className="space-y-2.5">
-                <p className="text-xs font-medium text-ink-muted">
-                  Custom Production · By inquiry
-                </p>
-                <h3 className="font-display text-xl font-semibold text-indigo group-hover:text-copper transition-colors">
-                  Home Textiles
-                </h3>
-                <p className="text-sm text-ink-muted leading-relaxed">
-                  Explore hand-stamped textiles such as napkins and kitchen towels. Confirm
-                  dimensions, fabric, finishing and pricing per project.
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-copper">
-                <span>Open Home Textile Inquiry</span>
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </Link>
-          </div>
-
-          {/* Eight Featured Products */}
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-border pb-3">
               <h3 className="font-display text-2xl font-semibold text-indigo">
-                Featured Wholesale Specifications
+                Core Wholesale Products
               </h3>
               <p className="text-xs text-ink-muted">
                 {SITE_SETTINGS.pricingDisplayMode === 'indicative'
-                  ? SITE_SETTINGS.pricingDisclaimer
+                  ? 'Indicative FCA Indonesia, before packaging, shipping, and export documentation.'
                   : 'Request pricing per specification and order volume.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-stretch">
               {featuredProducts.map((product) => (
                 <ProductCard key={product.code} product={product} />
               ))}
@@ -337,6 +273,12 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* TRUST SECTION: Guarantee, Payment & 3 Buyer Testimonials */}
+      <TrustSection />
+
+      {/* FAQ SECTION: 5 Accessible Items */}
+      <FaqAccordion />
+
       {/* 5. CONTACT SECTION */}
       <section id="contact" className="bg-ivory">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 sm:py-20">
@@ -376,6 +318,9 @@ export function HomePage() {
                 <p className="text-sm text-ink-muted flex items-start gap-2 pt-1">
                   <MapPin className="w-4 h-4 text-copper shrink-0 mt-0.5" />
                   <span>{SITE_SETTINGS.contact.address}</span>
+                </p>
+                <p className="text-xs text-ink-muted pt-1">
+                  {SITE_SETTINGS.contact.businessHours}
                 </p>
               </div>
 

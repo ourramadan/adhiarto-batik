@@ -1,116 +1,102 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Plus } from 'lucide-react';
 import { Product } from '../data/products';
-import { ProductVisualFrame } from './BatikVisual';
+import { BatikMotifSvg } from './BatikVisual';
 import { PriceDisplay } from './PriceDisplay';
-import { useInquiry } from '../context/InquiryContext';
 
 interface ProductCardProps {
   product: Product;
+  compact?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
-  const { addItem, hasItem, lastAddedCode } = useInquiry();
-  const isInInquiry = hasItem(product.code);
-  const justAdded = lastAddedCode === product.code;
+export function ProductCard({ product, compact = false }: ProductCardProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const firstGallery = product.gallery[0];
+  const isCinematic = Boolean(firstGallery?.cinematic);
 
   return (
-    <article className="group flex flex-col bg-sand-light border border-border rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <Link
-        to={`/products/${product.slug}`}
-        className="block focus-visible:outline-2 focus-visible:outline-copper"
-      >
-        <ProductVisualFrame
-          imageUrl={product.imageUrl}
-          imageAlt={product.imageAlt}
-          imageLabel={product.imageLabel}
-          motif={product.motifVisual}
-          palette={product.paletteHexes}
-          title={product.name}
-          allowToggle={true}
-        />
-      </Link>
+    <Link
+      to={`/products/${product.slug}`}
+      className="group flex flex-col bg-sand-light border border-border rounded-lg overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+    >
+      {/* Visual Area: Clean photo without cluttered overlaid controls on 2-col mobile */}
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-sand">
+        {!imgFailed ? (
+          <img
+            src={product.imageUrl}
+            alt={product.imageAlt}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+              isCinematic ? 'contrast-[1.06] saturate-[1.08] brightness-[0.98]' : ''
+            }`}
+          />
+        ) : (
+          <BatikMotifSvg
+            motif={product.motifVisual}
+            palette={product.paletteHexes}
+            mode="repeat"
+          />
+        )}
+      </div>
 
-      <div className="flex-1 p-5 flex flex-col justify-between gap-4">
-        <div>
-          {/* Zero-pill quiet metadata line */}
-          <div className="flex items-center gap-2 text-xs text-ink-muted mb-1.5">
-            <span className="font-mono font-medium text-indigo tabular-nums">
+      {/* Content Area */}
+      <div className={`flex-1 flex flex-col justify-between gap-2.5 sm:gap-3.5 ${compact ? 'p-3 sm:p-4' : 'p-3 sm:p-5'}`}>
+        <div className="space-y-1 sm:space-y-1.5">
+          {/* Quiet unboxed badge & product code */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] leading-tight">
+            <span className="font-semibold text-copper">{product.badge}</span>
+            <span className="hidden sm:inline font-mono text-ink-muted tabular-nums">
               {product.code}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="truncate">{product.application}</span>
           </div>
 
-          <h3 className="font-display text-lg font-semibold text-ink leading-snug">
-            <Link
-              to={`/products/${product.slug}`}
-              className="hover:text-copper transition-colors"
-            >
-              {product.name}
-            </Link>
+          <h3 className="font-display text-sm sm:text-lg font-semibold text-indigo leading-snug group-hover:text-copper transition-colors line-clamp-2">
+            {product.name}
           </h3>
 
-          <dl className="mt-3 space-y-1 text-xs text-ink-muted border-t border-border/70 pt-3">
-            <div className="flex justify-between gap-2">
-              <dt className="shrink-0 text-ink-muted">Fabric</dt>
-              <dd className="text-right text-ink font-medium truncate">
-                {product.composition}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="shrink-0 text-ink-muted">Construction</dt>
-              <dd className="text-right text-ink tabular-nums truncate">
-                {product.construction}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="shrink-0 text-ink-muted">Dimensions</dt>
-              <dd className="text-right text-ink tabular-nums truncate">
-                {product.finishedDimensions}
-              </dd>
-            </div>
-          </dl>
+          {!compact && (
+            <p className="hidden sm:block text-xs text-ink-muted leading-relaxed line-clamp-2">
+              {product.summary}
+            </p>
+          )}
         </div>
 
-        <div className="pt-3 border-t border-border/70 space-y-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <PriceDisplay priceUsd={product.priceUsd} priceUnit={product.priceUnit} />
-            <span className="text-[11px] text-ink-muted">FCA Indonesia</span>
+        <div className="space-y-2.5 pt-2 border-t border-border/70">
+          {/* Price row */}
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 sm:gap-2">
+            <PriceDisplay
+              priceUsd={product.priceUsd}
+              priceUnit={product.priceUnit}
+              priceByInquiry={product.priceByInquiry}
+              size={compact ? 'sm' : 'md'}
+            />
+            {!product.priceByInquiry && (
+              <span className="text-[11px] text-ink-muted tabular-nums">
+                USD {product.pricePerRollUsd.toFixed(2)}/roll
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              to={`/products/${product.slug}`}
-              className="flex-1 inline-flex items-center justify-center px-3 py-2.5 min-h-[42px] text-xs font-medium text-indigo border border-indigo/30 bg-ivory hover:bg-sand rounded-md transition-colors whitespace-nowrap"
-            >
-              View Specifications
-            </Link>
-            <button
-              type="button"
-              onClick={() => addItem(product.code, 1)}
-              aria-label={`Add ${product.name} to export inquiry`}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[42px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                justAdded || isInInquiry
-                  ? 'bg-indigo text-ivory'
-                  : 'bg-copper text-ivory hover:bg-copper-dark'
-              }`}
-            >
-              {justAdded || isInInquiry ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{justAdded ? 'Added' : 'In Inquiry'}</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add</span>
-                </>
-              )}
-            </button>
+          {/* Small variant chips */}
+          <div className="flex flex-wrap gap-1 sm:gap-1.5" aria-label="Available variants">
+            {product.variants.slice(0, 3).map((variant) => (
+              <span
+                key={variant}
+                className="inline-block px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] text-ink bg-ivory border border-border rounded"
+              >
+                {variant}
+              </span>
+            ))}
+            {product.variants.length > 3 && (
+              <span className="inline-block px-1.5 py-0.5 text-[10px] sm:text-[11px] text-ink-muted">
+                +{product.variants.length - 3}
+              </span>
+            )}
           </div>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

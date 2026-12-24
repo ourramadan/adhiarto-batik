@@ -43,6 +43,13 @@ export const SITE_SETTINGS = {
     },
     email: 'info@adhiarto.web.id',
     emailHref: 'mailto:info@adhiarto.web.id',
+    businessHours: 'Mon–Sat, 08:00–17:00 WIB (UTC+7)',
+    slaWhatsApp: 'Same business day reply during workshop hours',
+    slaEmail: 'Within 1 business day with written specification notes',
+    mapEmbedUrl:
+      'https://www.openstreetmap.org/export/embed.html?bbox=110.8020%2C-7.6130%2C110.8310%2C-7.5890&layer=mapnik&marker=-7.6010%2C110.8165',
+    mapsExternalUrl:
+      'https://www.openstreetmap.org/search?query=Solo%20Baru%2C%20Sukoharjo%2C%20Central%20Java',
   },
 
   // Optional footer certification labels: enable only when owner supplies supporting evidence & detailsUrl.

@@ -17,7 +17,7 @@ const PROCESS_STEPS = [
     description:
       'Confirm bolt length, pack counts, labels and carton requirements.',
     details:
-      'Quilting yardage can be folded on bolts or rolled per buyer preference; precuts are banded in 42-square or 40-strip sets; shirting and longyi pieces are individually packed with agreed export carton markings.',
+      'Yardage Motif and Yardage Non-Motif can be folded on bolts or rolled up to 22 continuous uncut yards (≈ 20.12 m), then grouped in strapped export cartons marked to buyer instructions.',
   },
   {
     number: '03',

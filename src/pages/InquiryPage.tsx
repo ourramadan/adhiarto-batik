@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, Copy, Mail, MessageCircle, Plus, Trash2 } from 'lucide-react';
-import { PRODUCTS, getProductBySlugOrCode } from '../data/products';
+import { PRODUCTS, YARDAGE_REFERENCE_NOTES, getProductBySlugOrCode } from '../data/products';
 import { SITE_SETTINGS } from '../config/siteSettings';
 import { useInquiry } from '../context/InquiryContext';
 import { PriceDisplay } from '../components/PriceDisplay';
@@ -11,44 +11,30 @@ export function InquiryPage() {
   const { items, addItem, removeItem, updateQuantity, clearItems } = useInquiry();
 
   const [productToAdd, setProductToAdd] = useState(PRODUCTS[0].code);
-  const [isHomeTextileCustom, setIsHomeTextileCustom] = useState(
-    searchParams.get('custom') === 'home-textiles'
-  );
 
-  // Buyer & Specification Fields
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [country, setCountry] = useState('');
   const [email, setEmail] = useState('');
   const [preferredColorMotif, setPreferredColorMotif] = useState('');
   const [requiredDimensions, setRequiredDimensions] = useState(
-    searchParams.get('custom') === 'home-textiles'
-      ? 'Home Textiles (Napkins / Kitchen Towels) — confirm dimensions, fabric, finishing and pricing per project'
-      : ''
+    '44 in width (≈ 112 cm) · Up to 22 continuous yards per roll'
   );
   const [destination, setDestination] = useState('');
   const [targetDeliveryDate, setTargetDeliveryDate] = useState('');
-  const [notes, setNotes] = useState(
-    searchParams.get('custom') === 'home-textiles'
-      ? 'Project Inquiry: Hand-stamped Home Textiles (napkins, kitchen towels). Please confirm base cotton construction, hem finishing, MOQ, and FCA Indonesia pricing.'
-      : ''
-  );
+  const [notes, setNotes] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Support deep link ?product=Q01
   useEffect(() => {
     const productParam = searchParams.get('product');
     if (productParam) {
       const matched = getProductBySlugOrCode(productParam);
       if (matched && !items.some((i) => i.productCode === matched.code)) {
-        addItem(matched.code, 10);
+        addItem(matched.code, matched.rollYards);
       }
-    }
-    if (searchParams.get('custom') === 'home-textiles') {
-      setIsHomeTextileCustom(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -61,19 +47,24 @@ export function InquiryPage() {
         return {
           ...item,
           product,
-          lineTotalUsd: product.priceUsd * item.quantity,
+          lineTotalUsd: product.priceByInquiry ? 0 : product.priceUsd * item.quantity,
         };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
   }, [items]);
 
   const totalIndicativeUsd = useMemo(
-    () => resolvedLines.reduce((sum, line) => sum + line.lineTotalUsd, 0),
+    () =>
+      resolvedLines.reduce(
+        (sum, line) => sum + (line.product.priceByInquiry ? 0 : line.lineTotalUsd),
+        0
+      ),
     [resolvedLines]
   );
 
   const handleAddSelectedProduct = () => {
-    addItem(productToAdd, 10);
+    const selected = PRODUCTS.find((p) => p.code === productToAdd);
+    addItem(productToAdd, selected ? selected.rollYards : 22);
     setSubmitted(false);
   };
 
@@ -82,26 +73,21 @@ export function InquiryPage() {
       resolvedLines.length > 0
         ? resolvedLines
             .map((line) => {
-              const pricePart =
-                SITE_SETTINGS.pricingDisplayMode === 'indicative'
+              const variantSuffix = line.variant ? ` [${line.variant}]` : '';
+              const pricePart = line.product.priceByInquiry
+                ? ` — By inquiry (sample pack & courier quoted)`
+                : SITE_SETTINGS.pricingDisplayMode === 'indicative'
                   ? ` — Indicative USD ${line.product.priceUsd.toFixed(2)}/${line.product.priceUnit} (Est. USD ${line.lineTotalUsd.toFixed(2)})`
                   : ` — Unit: ${line.product.priceUnit} (${SITE_SETTINGS.requestPricingLabel})`;
-              return `- ${line.product.code} ${line.product.name}: ${line.quantity} ${line.product.priceUnit}(s)${pricePart}`;
+              return `- ${line.product.code} ${line.product.localLabel} — ${line.product.name}${variantSuffix}: ${line.quantity} ${line.product.priceUnit}(s)${pricePart}`;
             })
             .join('\n')
-        : isHomeTextileCustom
-          ? '- Custom Project: Home Textiles (Napkins / Kitchen Towels — confirm dimensions, fabric, finishing and pricing per project)'
-          : '- No catalog items selected yet';
-
-    const customLine =
-      isHomeTextileCustom && resolvedLines.length > 0
-        ? '\n- Custom Project: Home Textiles (Napkins / Kitchen Towels)'
-        : '';
+        : '- No yardage selected yet';
 
     const totalLine =
       SITE_SETTINGS.pricingDisplayMode === 'indicative' && resolvedLines.length > 0
-        ? `Indicative Total (FCA Indonesia): USD ${totalIndicativeUsd.toFixed(2)} (${SITE_SETTINGS.pricingDisclaimer})`
-        : SITE_SETTINGS.pricingDisclaimer;
+        ? `Indicative Total (FCA Indonesia): USD ${totalIndicativeUsd.toFixed(2)} (${YARDAGE_REFERENCE_NOTES.pricingDisclaimer})`
+        : YARDAGE_REFERENCE_NOTES.pricingDisclaimer;
 
     return [
       `EXPORT INQUIRY — ${SITE_SETTINGS.businessName} (${SITE_SETTINGS.publicBrandName})`,
@@ -113,20 +99,19 @@ export function InquiryPage() {
       `Country: ${country || '-'}`,
       `Business Email: ${email || '-'}`,
       '',
-      '2. SELECTED PRODUCTS & QUANTITIES',
-      productLines + customLine,
+      '2. SELECTED YARDAGE & QUANTITIES',
+      productLines,
       totalLine,
       '',
       '3. SPECIFICATIONS & LOGISTICS',
-      `Preferred Color or Motif: ${preferredColorMotif || 'To be confirmed on sample'}`,
-      `Required Width or Finished Size: ${requiredDimensions || 'Standard proposed dimensions'}`,
+      `Preferred Color, Motif or Finish (Solid / Tonal): ${preferredColorMotif || 'To be confirmed on sample'}`,
+      `Width & Roll Requirement: ${requiredDimensions || '44 in width · Up to 22 continuous yards per roll'}`,
       `Destination: ${destination || country || '-'}`,
       `Target Delivery Date: ${targetDeliveryDate || 'To be confirmed'}`,
-      `Notes: ${notes || 'Please confirm MOQ, production lead time, confirmed test results, and exact FCA Indonesia handover point.'}`,
+      `Notes: ${notes || 'Please confirm continuous cut availability, GSM, swatch photos, MOQ, and FCA Indonesia handover details.'}`,
     ].join('\n');
   }, [
     resolvedLines,
-    isHomeTextileCustom,
     totalIndicativeUsd,
     name,
     company,
@@ -147,8 +132,8 @@ export function InquiryPage() {
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       next.email = 'Please enter a valid business email.';
     }
-    if (resolvedLines.length === 0 && !isHomeTextileCustom) {
-      next.products = 'Please add at least one product or enable Custom Home Textiles.';
+    if (resolvedLines.length === 0) {
+      next.products = 'Please add Yardage Motif or Yardage Non-Motif to your inquiry.';
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -187,9 +172,9 @@ export function InquiryPage() {
           Export Inquiry Builder
         </h1>
         <p className="text-base text-ink-muted leading-relaxed">
-          Combine quilting yardage, precut packs, shirt fabrics, and sewn longyi into one
-          export inquiry. Generate an English summary to copy or send directly via WhatsApp
-          or email.
+          Request a formal quotation for <strong>Yardage Motif</strong> and{' '}
+          <strong>Yardage Non-Motif</strong> by the yard or in continuous 22-yard rolls.
+          Generate an English summary to copy or send via WhatsApp or email.
         </p>
       </div>
 
@@ -199,7 +184,7 @@ export function InquiryPage() {
           <div className="bg-sand-light border border-border rounded-lg p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-indigo">
-                1. Selected Products &amp; Quantities
+                1. Selected Yardage &amp; Quantities
               </h2>
               {resolvedLines.length > 0 && (
                 <button
@@ -212,7 +197,6 @@ export function InquiryPage() {
               )}
             </div>
 
-            {/* Add any product to mixed inquiry */}
             <div className="flex flex-col sm:flex-row gap-2.5">
               <label htmlFor="add-product-select" className="sr-only">
                 Add product to inquiry
@@ -225,7 +209,10 @@ export function InquiryPage() {
               >
                 {PRODUCTS.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {p.code} — {p.name} ({p.priceUnit})
+                    {p.code} — {p.name}{' '}
+                    {p.priceByInquiry
+                      ? '(By inquiry)'
+                      : `(USD ${p.priceUsd.toFixed(2)}/${p.priceUnit})`}
                   </option>
                 ))}
               </select>
@@ -235,25 +222,30 @@ export function InquiryPage() {
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] text-xs font-medium bg-indigo text-ivory hover:bg-indigo-dark rounded-md transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Product</span>
+                <span>Add 22-Yd Roll</span>
               </button>
             </div>
 
-            {/* Product Lines List */}
             {resolvedLines.length > 0 ? (
               <div className="divide-y divide-border border border-border rounded-md bg-ivory">
-                {resolvedLines.map(({ product, quantity, lineTotalUsd }) => (
+                {resolvedLines.map(({ product, quantity, variant, lineTotalUsd }) => (
                   <div
                     key={product.code}
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2 text-xs text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                         <span className="font-mono font-medium text-copper tabular-nums">
                           {product.code}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>Sold per {product.priceUnit}</span>
+                        <span>{product.localLabel}</span>
+                        {variant && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-ink font-medium">{variant}</span>
+                          </>
+                        )}
                       </div>
                       <Link
                         to={`/products/${product.slug}`}
@@ -264,6 +256,7 @@ export function InquiryPage() {
                       <PriceDisplay
                         priceUsd={product.priceUsd}
                         priceUnit={product.priceUnit}
+                        priceByInquiry={product.priceByInquiry}
                         size="sm"
                       />
                     </div>
@@ -272,9 +265,9 @@ export function InquiryPage() {
                       <div className="flex items-center border border-border rounded-md bg-sand-light">
                         <label
                           htmlFor={`qty-${product.code}`}
-                          className="px-2.5 text-xs text-ink-muted whitespace-nowrap"
+                          className="px-2.5 text-xs text-ink-muted whitespace-nowrap capitalize"
                         >
-                          Qty ({product.priceUnit}s)
+                          {product.priceUnit}s
                         </label>
                         <input
                           id={`qty-${product.code}`}
@@ -290,7 +283,9 @@ export function InquiryPage() {
 
                       {SITE_SETTINGS.pricingDisplayMode === 'indicative' && (
                         <span className="text-xs font-medium text-ink tabular-nums min-w-[76px] text-right">
-                          USD {lineTotalUsd.toFixed(2)}
+                          {product.priceByInquiry
+                            ? 'By inquiry'
+                            : `USD ${lineTotalUsd.toFixed(2)}`}
                         </span>
                       )}
 
@@ -308,33 +303,15 @@ export function InquiryPage() {
               </div>
             ) : (
               <div className="p-5 bg-ivory border border-border rounded-md text-sm text-ink-muted space-y-2">
-                <p>No catalog products added yet. Select a product above or browse the catalog.</p>
+                <p>No yardage selected yet. Add Yardage Motif or Yardage Non-Motif above.</p>
                 <Link
                   to="/collection"
                   className="inline-block text-xs font-medium text-indigo hover:text-copper underline underline-offset-4"
                 >
-                  Browse Collection
+                  Compare Collection
                 </Link>
               </div>
             )}
-
-            {/* Home Textiles custom toggle */}
-            <label className="flex items-start gap-3 p-3.5 bg-ivory border border-border rounded-md cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isHomeTextileCustom}
-                onChange={(e) => setIsHomeTextileCustom(e.target.checked)}
-                className="mt-1 accent-indigo"
-              />
-              <div className="text-xs space-y-0.5">
-                <span className="font-medium text-ink">
-                  Include Custom Home Textiles Inquiry (Napkins, Kitchen Towels)
-                </span>
-                <p className="text-ink-muted">
-                  Confirm dimensions, base fabric, finishing, and pricing per project.
-                </p>
-              </div>
-            </label>
 
             {errors.products && (
               <p className="text-xs text-copper font-medium">{errors.products}</p>
@@ -391,7 +368,7 @@ export function InquiryPage() {
                   type="text"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  placeholder="e.g. United States, Myanmar, Germany"
+                  placeholder="e.g. United States, Canada, Germany"
                   className="w-full px-3 py-2.5 min-h-[42px] text-sm bg-ivory border border-border rounded-md focus:outline-none focus:border-indigo"
                 />
                 {errors.country && (
@@ -418,28 +395,27 @@ export function InquiryPage() {
 
               <div className="space-y-1.5">
                 <label htmlFor="inq-color" className="block text-xs font-medium text-ink">
-                  Preferred Color or Motif
+                  Preferred Color, Motif or Finish
                 </label>
                 <input
                   id="inq-color"
                   type="text"
                   value={preferredColorMotif}
                   onChange={(e) => setPreferredColorMotif(e.target.value)}
-                  placeholder="e.g. Indigo & Sogan, Teal/Moss, Parang, Kawung"
+                  placeholder="e.g. Kawung Indigo, Solid Deep Indigo, Tonal Indigo"
                   className="w-full px-3 py-2.5 min-h-[42px] text-sm bg-ivory border border-border rounded-md focus:outline-none focus:border-indigo"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="inq-size" className="block text-xs font-medium text-ink">
-                  Required Width or Finished Size
+                  Required Width &amp; Continuous Cut
                 </label>
                 <input
                   id="inq-size"
                   type="text"
                   value={requiredDimensions}
                   onChange={(e) => setRequiredDimensions(e.target.value)}
-                  placeholder="e.g. 44–45 in width, 210×110 cm, or continuous meters"
                   className="w-full px-3 py-2.5 min-h-[42px] text-sm bg-ivory border border-border rounded-md focus:outline-none focus:border-indigo"
                 />
               </div>
@@ -453,7 +429,7 @@ export function InquiryPage() {
                   type="text"
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  placeholder="e.g. Los Angeles, Yangon, Rotterdam"
+                  placeholder="e.g. Los Angeles, New York, Rotterdam"
                   className="w-full px-3 py-2.5 min-h-[42px] text-sm bg-ivory border border-border rounded-md focus:outline-none focus:border-indigo"
                 />
               </div>
@@ -474,14 +450,14 @@ export function InquiryPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="inq-notes" className="block text-xs font-medium text-ink">
-                Additional Notes &amp; Packaging / Labeling Requirements
+                Additional Notes &amp; Packaging Requirements
               </label>
               <textarea
                 id="inq-notes"
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Specify continuous meterage requests, bolt length, selvage preference, sizing chart, or test requirements..."
+                placeholder="Specify Solid (~147 GSM) vs Tonal (~105 GSM), ruler-scale motif swatch requests, or carton/label preferences..."
                 className="w-full px-3 py-2.5 text-sm bg-ivory border border-border rounded-md focus:outline-none focus:border-indigo"
               />
             </div>
@@ -495,7 +471,7 @@ export function InquiryPage() {
           </div>
         </form>
 
-        {/* Right Column: Generated English Summary & Commercial Checklist */}
+        {/* Right Column */}
         <aside className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
           <div className="bg-ivory border border-border rounded-lg p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -563,26 +539,9 @@ export function InquiryPage() {
           </div>
 
           <div className="bg-sand-light border border-border rounded-lg p-5 space-y-2.5 text-xs text-ink-muted leading-relaxed">
-            <p className="font-semibold text-ink text-sm">Quotation &amp; Export Terms</p>
-            <p>{SITE_SETTINGS.pricingDisclaimer}</p>
-            <ul className="space-y-1 pt-2 border-t border-border/70">
-              <li>
-                <span className="font-medium text-ink">MOQ:</span>{' '}
-                {SITE_SETTINGS.commercialNotes.moq}
-              </li>
-              <li>
-                <span className="font-medium text-ink">Lead Time:</span>{' '}
-                {SITE_SETTINGS.commercialNotes.leadTime}
-              </li>
-              <li>
-                <span className="font-medium text-ink">Test Results:</span>{' '}
-                {SITE_SETTINGS.commercialNotes.testResults}
-              </li>
-              <li>
-                <span className="font-medium text-ink">Handover:</span>{' '}
-                {SITE_SETTINGS.commercialNotes.fcaPoint}
-              </li>
-            </ul>
+            <p className="font-semibold text-ink text-sm">Quotation Basis</p>
+            <p>{YARDAGE_REFERENCE_NOTES.pricingDisclaimer}</p>
+            <p>{YARDAGE_REFERENCE_NOTES.rollLengthLine}</p>
           </div>
         </aside>
       </div>

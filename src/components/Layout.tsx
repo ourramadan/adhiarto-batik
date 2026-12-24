@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { SITE_SETTINGS } from '../config/siteSettings';
 import { useInquiry } from '../context/InquiryContext';
 
@@ -129,8 +129,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {SITE_SETTINGS.publicBrandName}
               </p>
               <p className="text-sm text-ivory/80 leading-relaxed max-w-sm">
-                {SITE_SETTINGS.businessName} · {SITE_SETTINGS.location}. Hand-stamped cotton
-                batik yardage, precuts, shirting, and longyi for wholesale buyers.
+                {SITE_SETTINGS.businessName} · {SITE_SETTINGS.location}. Hand-stamped
+                patterned Batik Cap and coordinating solid or tonal cotton yardage for
+                wholesale buyers.
               </p>
               <p className="text-xs text-ivory/70">
                 {SITE_SETTINGS.contact.address}
@@ -223,6 +224,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Button across all pages */}
+      <a
+        href={`${SITE_SETTINGS.contact.primaryWhatsApp.url}?text=${encodeURIComponent(
+          `Hello ${SITE_SETTINGS.businessName}, I would like to ask about wholesale Batik Cap yardage.`
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Adhi Arto on WhatsApp"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center justify-center gap-2 px-4 sm:px-5 h-12 rounded-full bg-copper text-ivory shadow-lg hover:bg-copper-dark transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo"
+      >
+        <MessageCircle className="w-5 h-5 shrink-0" />
+        <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+          WhatsApp
+        </span>
+      </a>
     </div>
   );
 }

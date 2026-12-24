@@ -4,12 +4,13 @@ import { PRODUCTS, Product } from '../data/products';
 export interface InquiryItem {
   productCode: string;
   quantity: number;
+  variant?: string;
   notes?: string;
 }
 
 interface InquiryContextValue {
   items: InquiryItem[];
-  addItem: (productCode: string, quantity?: number) => void;
+  addItem: (productCode: string, quantity?: number, variant?: string) => void;
   removeItem: (productCode: string) => void;
   updateQuantity: (productCode: string, quantity: number) => void;
   clearItems: () => void;
@@ -29,7 +30,17 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          const validCodes = new Set(PRODUCTS.map((p) => p.code));
+          return parsed.filter(
+            (entry: unknown): entry is InquiryItem =>
+              typeof entry === 'object' &&
+              entry !== null &&
+              'productCode' in entry &&
+              typeof (entry as InquiryItem).productCode === 'string' &&
+              validCodes.has((entry as InquiryItem).productCode)
+          );
+        }
       }
     } catch {
       // Ignore storage read errors
@@ -47,16 +58,22 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items]);
 
-  const addItem = (productCode: string, quantity = 1) => {
+  const addItem = (productCode: string, quantity = 1, variant?: string) => {
     const safeQty = Math.max(1, Math.round(quantity));
     setItems((prev) => {
       const existing = prev.find((i) => i.productCode === productCode);
       if (existing) {
         return prev.map((i) =>
-          i.productCode === productCode ? { ...i, quantity: i.quantity + safeQty } : i
+          i.productCode === productCode
+            ? {
+                ...i,
+                quantity: i.quantity + safeQty,
+                variant: variant || i.variant,
+              }
+            : i
         );
       }
-      return [...prev, { productCode, quantity: safeQty }];
+      return [...prev, { productCode, quantity: safeQty, variant }];
     });
     setLastAddedCode(productCode);
     setTimeout(() => {

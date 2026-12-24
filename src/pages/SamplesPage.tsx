@@ -4,7 +4,7 @@ import { Check, Copy, Mail, MessageCircle } from 'lucide-react';
 import { PRODUCTS, getProductBySlugOrCode } from '../data/products';
 import { SITE_SETTINGS } from '../config/siteSettings';
 
-const SAMPLE_TYPES = ['Swatches', 'Fabric Cuts', 'Flat Panels', 'Sewn Pieces'] as const;
+const SAMPLE_TYPES = ['Swatches', 'Fabric Cuts', 'Ruler-Scale Motif Photo'] as const;
 type SampleType = (typeof SAMPLE_TYPES)[number];
 
 export function SamplesPage() {
@@ -15,7 +15,7 @@ export function SamplesPage() {
     : undefined;
 
   const [selectedCodes, setSelectedCodes] = useState<string[]>(
-    preselected ? [preselected] : ['Q01']
+    preselected ? [preselected] : ['Y01-KWG']
   );
   const [selectedTypes, setSelectedTypes] = useState<SampleType[]>(['Swatches']);
   const [name, setName] = useState('');
@@ -46,7 +46,9 @@ export function SamplesPage() {
     const chosenProducts = selectedCodes
       .map((code) => {
         const p = PRODUCTS.find((item) => item.code === code);
-        return p ? `- ${p.code}: ${p.name} (${p.finishedDimensions})` : `- ${code}`;
+        return p
+          ? `- ${p.code}: ${p.localLabel} — ${p.name} (${p.widthSpec}, ${p.referenceGsm})`
+          : `- ${code}`;
       })
       .join('\n');
 
@@ -130,8 +132,8 @@ export function SamplesPage() {
         </h1>
         <p className="text-base text-ink-muted leading-relaxed">
           Evaluate hand-feel, yarn construction, dye shade, and motif repeat before placing
-          a production order. Choose from swatches, fabric cuts, flat longyi panels, or sewn
-          pieces.
+          a production order. Choose from swatches, fabric cuts, or ruler-scale motif photos
+          for Yardage Motif and Yardage Non-Motif.
         </p>
       </div>
 
@@ -142,7 +144,7 @@ export function SamplesPage() {
             <h2 className="font-display text-xl font-semibold text-indigo">
               1. Select Sample Format
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {SAMPLE_TYPES.map((type) => {
                 const active = selectedTypes.includes(type);
                 return (
@@ -401,8 +403,8 @@ export function SamplesPage() {
           <div className="p-5 bg-sand-light border border-border rounded-lg text-xs text-ink-muted space-y-2">
             <p className="font-semibold text-ink">Need a bulk export quotation instead?</p>
             <p>
-              Use the full Export Inquiry builder to submit multi-product quantities with mixed
-              sales units (yards, packs, panels, and pieces).
+              Use the Export Inquiry Builder to quote Yardage Motif and Yardage Non-Motif
+              by the yard or in continuous 22-yard rolls.
             </p>
             <Link
               to="/inquiry"
